@@ -3,18 +3,22 @@
   "use strict";
 
   const root = document.getElementById("scan");
-  if (!root) return;
+
+  if (!root || root.dataset.scanVersion === "4") return;
+
+  root.dataset.scanVersion = "4";
+
+  // LINGVO SCAN V4
+  // СЛОВАРНАЯ БАЗА И КЛАССИФИКАЦИЯ
 
   const types = [
     ["Сленг и жаргон", "#F2C6C9"],
     ["Разговорная лексика", "#F5DFC4"],
-    ["Ненормативные формы", "#E7C9E8"],
+    ["Потенциально ненормативные формы", "#E7C9E8"],
     ["Возможная речевая избыточность", "#F4C7B2"],
     ["Контекстно зависимые единицы", "#DCE5CA"],
     ["Возможная речевая ошибка", "#F5C9C5"]
   ];
-
-  // СЛОВАРНАЯ БАЗА
 
   const entries = [
     ["кринж|кринжа|кринжовый|кринжовая",0,"Неловкость; неловкий (по контексту)"],
@@ -70,10 +74,7 @@
     ["рассказать рассказ",5,"Рассказать историю (если повтор не мотивирован)"]
   ];
 
-  // ОБРАБОТКА ТЕКСТА
-
-  const norm = s => s.toLowerCase()
-    .replace(/ё/g,"е");
+  const norm = s => s.toLowerCase().replace(/ё/g,"е");
 
   const esc = s => String(s).replace(
     /[&<>"']/g,
@@ -93,9 +94,9 @@
         type,
         tip
       }))
-  ).sort(
-    (a,b) => b.parts.length-a.parts.length
-  );
+  ).sort((a,b)=>b.parts.length-a.parts.length);
+
+  // ОБРАБОТКА ТЕКСТА
 
   function scan(text) {
 
@@ -132,8 +133,7 @@
       }
 
       const start = tokens[i].start;
-      const end =
-        tokens[i+rule.parts.length-1].end;
+      const end = tokens[i+rule.parts.length-1].end;
 
       hits.push({
         start,
@@ -162,16 +162,14 @@
         })+"%"
     : "—";
 
-  // ОФОРМЛЕНИЕ PEACH & CHERRY
+  // ДИЗАЙН PEACH & CHERRY
 
   const style = document.createElement("style");
 
   style.textContent = `
 
     #scan .sc-banner {
-      background:linear-gradient(
-        135deg,#FFF0E5,#F8D9CF
-      );
+      background:linear-gradient(135deg,#FFF0E5,#F8D9CF);
       padding:28px;
       border-radius:24px;
       position:relative;
@@ -196,8 +194,7 @@
 
     #scan .sc-grid {
       display:grid;
-      grid-template-columns:
-        repeat(3,minmax(0,1fr));
+      grid-template-columns:repeat(3,minmax(0,1fr));
       gap:10px;
       margin:20px 0;
     }
@@ -212,9 +209,7 @@
 
     #scan .sc-stat b {
       display:block;
-      font:normal clamp(
-        22px,4vw,36px
-      ) Georgia;
+      font:normal clamp(22px,4vw,36px) Georgia;
       color:#9D405A;
     }
 
@@ -367,12 +362,12 @@
 
   document.head.append(style);
 
-  // ГЛАВНЫЙ ЭКРАН АНАЛИЗАТОРА
+  // ГЛАВНЫЙ ЭКРАН
 
   root.innerHTML = `
 
     <span class="eyebrow">
-      03 / LINGVO SCAN
+      03 / LINGVO SCAN · V4
     </span>
 
     <div class="sc-banner">
@@ -389,16 +384,40 @@
 
     </div>
 
+    <div class="sc-panel">
+
+      <label for="scMode">
+        Режим экспертизы
+      </label>
+
+      <select id="scMode">
+
+        <option value="study">
+          Учебный режим
+        </option>
+
+        <option value="auto">
+          Автоматическая экспертиза
+        </option>
+
+      </select>
+
+      <p class="sc-muted" id="scModeHint"></p>
+
+    </div>
+
     <label for="scContext">
       Ситуация общения
     </label>
 
     <select id="scContext">
+
       <option>Дружеская переписка</option>
       <option>Школьное сочинение</option>
       <option>Официальное обращение</option>
       <option>Художественный текст</option>
       <option>Научный доклад</option>
+
     </select>
 
     <label for="scInput">
@@ -413,12 +432,18 @@
 
     <div class="sc-row">
 
-      <button class="sc-btn" id="scAnalyze">
+      <button type="button"
+        class="sc-btn" id="scAnalyze">
+
         Провести анализ ✦
+
       </button>
 
-      <button class="sc-btn sc-alt" id="scDemo">
+      <button type="button"
+        class="sc-btn sc-alt" id="scDemo">
+
         Загрузить пример
+
       </button>
 
     </div>
@@ -449,7 +474,7 @@
     "Там было очень кайфово, но один парень " +
     "начал быковать. Мы решили уйти домой.";
 
-  // КОЛИЧЕСТВЕННЫЙ АНАЛИЗ
+  // СТАТИСТИКА
 
   function stats(d) {
 
@@ -488,14 +513,7 @@
         d.text.slice(last,h.start)
       );
 
-      html += `
-        <mark
-          style="background:${types[h.type][1]}"
-          title="${esc(types[h.type][0])}"
-        >
-          ${esc(h.word)}
-        </mark>
-      `;
+      html += `<mark style="background:${types[h.type][1]}" title="${esc(types[h.type][0])}">${esc(h.word)}</mark>`;
 
       last = h.end;
 
@@ -539,20 +557,26 @@
     }).join("");
   }
 
-  // КОНТЕКСТУАЛЬНЫЕ ПОДСКАЗКИ
+  // КОНТЕКСТУАЛЬНЫЙ АНАЛИЗ
 
   function advice(h) {
 
     if(h.type===2) {
+
       return "Проверь нормативность; в цитате или речи персонажа отклонение может быть намеренным.";
+
     }
 
     if(h.type===3 || h.type===5) {
+
       return "Проверь смысл, сочетаемость и стилистическую мотивацию.";
+
     }
 
     if(h.type===4) {
+
       return "Значение и функция зависят от контекста. Не исправляй автоматически.";
+
     }
 
     return context.value==="Дружеская переписка"
@@ -570,7 +594,7 @@
     "Недостаточно контекста"
   ];
 
-  // КАРТОЧКА РЕЧЕВОЙ ЭКСПЕРТИЗЫ
+  // КАРТОЧКИ УЧЕБНОГО РЕЖИМА
 
   function hitCard(h,i) {
 
@@ -603,9 +627,11 @@
         <select id="scV${i}">
 
           ${options.map((v,j)=>`
+
             <option value="${j}">
               ${v}
             </option>
+
           `).join("")}
 
         </select>
@@ -633,16 +659,19 @@
     `;
   }
 
-  // ЗАПУСК АНАЛИЗА
+  // УЧЕБНАЯ ЭКСПЕРТИЗА
 
   function run() {
 
     const d = scan(input.value.trim());
 
     if(!d.total) {
+
       out.textContent =
         "Введи текст, содержащий слова.";
+
       return;
+
     }
 
     out.innerHTML = `
@@ -693,14 +722,14 @@
         <h3>Экспертные решения</h3>
 
         ${d.hits.length
+
           ? d.hits.map(hitCard).join("")
+
           : "<p>Совпадений нет. Это не подтверждает отсутствие ошибок.</p>"
+
         }
 
-        <p
-          id="scProgress"
-          class="sc-muted"
-        ></p>
+        <p id="scProgress" class="sc-muted"></p>
 
         <div class="sc-panel">
 
@@ -716,7 +745,9 @@
           ></textarea>
 
           <button class="sc-btn" id="scCompare">
+
             Сравнить тексты
+
           </button>
 
           <div id="scComparison"></div>
@@ -738,7 +769,9 @@
           ></textarea>
 
           <button class="sc-btn" id="scReport">
+
             Сформировать отчёт
+
           </button>
 
           <div id="scReportBox"></div>
@@ -751,8 +784,6 @@
 
     $("scEdited").value = d.text;
 
-    // СОХРАНЕНИЕ РЕШЕНИЙ УЧАЩЕГОСЯ
-
     const decisions = () => d.hits.map(
       (h,i)=>({
         word:h.word,
@@ -764,12 +795,15 @@
     const progress = () => {
 
       $("scProgress").textContent =
-        `Оценено фрагментов:
-        ${decisions().filter(
-          x=>x.status!==0
-        ).length} из ${d.hits.length}`;
+
+        `Оценено фрагментов: ${
+          decisions().filter(
+            x=>x.status!==0
+          ).length
+        } из ${d.hits.length}`;
 
       $("scReportBox").replaceChildren();
+
     };
 
     d.hits.forEach((h,i)=>{
@@ -801,7 +835,7 @@
       ()=>$("scReportBox").replaceChildren()
     );
 
-    // СРАВНЕНИЕ ДО И ПОСЛЕ
+    // СРАВНЕНИЕ ТЕКСТОВ
 
     $("scCompare").onclick = () => {
 
@@ -844,7 +878,7 @@
 
     };
 
-    // ФОРМИРОВАНИЕ ЭКСПЕРТНОГО ОТЧЁТА
+    // УЧЕБНЫЙ ОТЧЁТ
 
     $("scReport").onclick = () => {
 
@@ -862,22 +896,17 @@
 
         "Исходный текст: "+d.text,
 
-        `Слов: ${d.total};
-        фрагментов: ${d.hits.length};
-        доля слов в совпадениях: ${pct(d)}`,
+        `Слов: ${d.total}; фрагментов: ${d.hits.length}; доля слов в совпадениях: ${pct(d)}`,
 
         "Решения учащегося:",
 
         ...a.map(
-          (x,i)=>`${i+1}. ${x.word}:
-          ${options[x.status]}.
-          ${x.note||"Без обоснования"}`
+          (x,i)=>`${i+1}. ${x.word}: ${options[x.status]}. ${x.note||"Без обоснования"}`
         ),
 
         "Отредактированный текст: "+e.text,
 
-        `После редактирования:
-        ${e.hits.length} фрагм.; ${pct(e)}`,
+        `После редактирования: ${e.hits.length} фрагм.; ${pct(e)}`,
 
         "Вывод: "+(
           $("scConclusion").value.trim()
@@ -905,7 +934,9 @@
           class="sc-btn sc-alt"
           id="scCopy"
         >
+
           Копировать отчёт
+
         </button>
 
       `;
@@ -916,8 +947,7 @@
 
         try {
 
-          await navigator.clipboard
-            .writeText(report);
+          await navigator.clipboard.writeText(report);
 
           $("scCopy").textContent =
             "Скопировано ✓";
@@ -936,8 +966,6 @@
     };
 
   }
-
-  // РАБОТА КНОПОК
 
   $("scAnalyze").onclick = run;
 
@@ -967,40 +995,7 @@
     )
   );
 
-
-  // ==========================================
-  // LINGVO SCAN — ДВА РЕЖИМА ЭКСПЕРТИЗЫ
-  // ==========================================
-
-  const modeBox = document.createElement("div");
-
-  modeBox.className = "sc-panel";
-
-  modeBox.innerHTML = `
-
-    <label for="scMode">
-      Режим экспертизы
-    </label>
-
-    <select id="scMode">
-
-      <option value="study">
-        Учебный режим
-      </option>
-
-      <option value="auto">
-        Автоматическая экспертиза
-      </option>
-
-    </select>
-
-    <p class="sc-muted" id="scModeHint"></p>
-
-  `;
-
-  root.querySelector(
-    'label[for="scContext"]'
-  ).before(modeBox);
+  // ДВА РЕЖИМА ЭКСПЕРТИЗЫ
 
   const mode = $("scMode");
 
@@ -1017,9 +1012,7 @@
 
   updateMode();
 
-  // ==========================================
   // АВТОМАТИЧЕСКОЕ ЗАКЛЮЧЕНИЕ
-  // ==========================================
 
   function autoText(d) {
 
@@ -1028,9 +1021,7 @@
       "Ситуация общения: " +
       context.value + ".",
 
-      `В тексте ${d.total} слов;
-      найдено фрагментов: ${d.hits.length}.
-      Доля слов в совпадениях: ${pct(d)}.`
+      `В тексте ${d.total} слов; найдено фрагментов: ${d.hits.length}. Доля слов в совпадениях: ${pct(d)}.`
 
     ];
 
@@ -1123,34 +1114,31 @@
 
   }
 
-  // ==========================================
-  // ПЕЧАТЬ И СОХРАНЕНИЕ ОТЧЁТА
-  // ==========================================
+  // ПЕЧАТЬ И СОХРАНЕНИЕ PDF
 
-  const printStyle =
-    document.createElement("style");
+  const printStyle = document.createElement("style");
 
   printStyle.textContent = `
 
-    #scPrintSheet {
-      display: none;
+    #lcPrintSheet {
+      display:none;
     }
 
     @media print {
 
-      body > :not(#scPrintSheet) {
-        display: none !important;
+      body:has(> #lcPrintSheet) > :not(#lcPrintSheet) {
+        display:none!important;
       }
 
-      #scPrintSheet {
+      #lcPrintSheet {
 
-        display: block !important;
-        white-space: pre-wrap;
-        overflow-wrap: anywhere;
-        color: #000;
-        background: #fff;
-        font: 12pt/1.5 Arial, sans-serif;
-        margin: 0;
+        display:block!important;
+        white-space:pre-wrap;
+        overflow-wrap:anywhere;
+        color:#000;
+        background:#fff;
+        font:12pt/1.5 Arial,sans-serif;
+        margin:0;
 
       }
 
@@ -1163,17 +1151,23 @@
   function printReport(text) {
 
     document.getElementById(
-      "scPrintSheet"
+      "lcPrintSheet"
     )?.remove();
 
     const sheet =
       document.createElement("pre");
 
-    sheet.id = "scPrintSheet";
+    sheet.id = "lcPrintSheet";
 
     sheet.textContent = text;
 
     document.body.append(sheet);
+
+    window.addEventListener(
+      "afterprint",
+      () => sheet.remove(),
+      {once:true}
+    );
 
     window.print();
 
@@ -1198,9 +1192,7 @@
 
   }
 
-  // ==========================================
-  // АВТОМАТИЧЕСКИЙ РЕЖИМ
-  // ==========================================
+  // АВТОМАТИЧЕСКАЯ ЭКСПЕРТИЗА
 
   function runAuto(d) {
 
@@ -1274,10 +1266,6 @@
 
       <div class="sc-panel" id="scAutoPanel">
 
-        <span class="eyebrow">
-          LINGVO SCAN / EXPERT REPORT
-        </span>
-
         <h3>
           Автоматическое экспертное заключение
         </h3>
@@ -1344,8 +1332,7 @@
 
       try {
 
-        await navigator.clipboard
-          .writeText(report);
+        await navigator.clipboard.writeText(report);
 
         $("scAutoCopy").textContent =
           "Скопировано ✓";
@@ -1368,9 +1355,7 @@
 
   }
 
-  // ==========================================
-  // УЧЕБНЫЙ РЕЖИМ
-  // ==========================================
+  // РАСШИРЕННЫЙ УЧЕБНЫЙ РЕЖИМ
 
   function runPlus() {
 
@@ -1431,7 +1416,7 @@
 
     });
 
-    // АВТОМАТИЧЕСКАЯ ПОМОЩЬ С ВЫВОДОМ
+    // ПОМОЩЬ В НАПИСАНИИ ВЫВОДА
 
     const help =
       document.createElement("button");
@@ -1487,9 +1472,7 @@
 
   }
 
-  // ==========================================
-  // ПОДКЛЮЧЕНИЕ ОБНОВЛЁННЫХ ФУНКЦИЙ
-  // ==========================================
+  // ЗАПУСК И ПЕРЕКЛЮЧЕНИЕ РЕЖИМОВ
 
   $("scAnalyze").onclick = runPlus;
 
@@ -1514,4 +1497,3 @@
   };
 
 })();
-
