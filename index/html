@@ -1,0 +1,280 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>LINGVO LAB — цифровая лаборатория речевой экспертизы</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+<header class="header">
+    <a class="logo" href="#home">
+        lingvo<span>.lab</span>
+    </a>
+
+    <nav>
+        <a href="#home">Главная</a>
+        <a href="#modules">Лаборатория</a>
+        <a href="#about">О проекте</a>
+    </nav>
+</header>
+
+<main>
+
+    <section class="hero" id="home">
+
+        <div class="hero-content">
+
+            <span class="eyebrow">
+                ✦ THE ART OF LANGUAGE · 2026
+            </span>
+
+            <h1>
+                Язык —<br>
+                <em>искусство выбора.</em>
+            </h1>
+
+            <p>
+                Добро пожаловать в LINGVO LAB —
+                цифровую лабораторию речевой экспертизы.
+                Исследуй язык, анализируй текст,
+                чувствуй контекст и мысли как филолог.
+            </p>
+
+            <a href="#modules" class="main-button">
+                Начать исследование ↗
+            </a>
+
+        </div>
+
+        <div class="hero-art" aria-hidden="true">
+            <div class="orbit orbit-one"></div>
+            <div class="orbit orbit-two"></div>
+            <span class="sparkle sparkle-one">✦</span>
+            <span class="sparkle sparkle-two">✧</span>
+            <div class="art-letter">Aa.</div>
+
+            <div class="art-book">
+                <small>LINGVO LAB</small>
+                <span>§</span>
+                <small>СЛОВО<br>СМЫСЛ<br>СТИЛЬ</small>
+            </div>
+        </div>
+
+    </section>
+
+    <div class="quote-strip">
+        ✦ СЛОВО &nbsp; · &nbsp;
+        СМЫСЛ &nbsp; · &nbsp;
+        КОНТЕКСТ &nbsp; · &nbsp;
+        КУЛЬТУРА РЕЧИ ✦
+    </div>
+
+    <section class="laboratory" id="modules">
+
+        <span class="eyebrow">01 / EXPLORE THE LAB</span>
+
+        <h2>Твоя лаборатория.</h2>
+
+        <p class="section-description">
+            Восемь направлений для исследования языка
+            и развития филологической подготовки.
+        </p>
+
+        <div class="modules">
+
+            <a class="module peach" href="#base">
+                <span class="number">01</span>
+                <span class="module-icon">📖</span>
+                <h3>LINGVO BASE</h3>
+                <p>Интерактивный справочник</p>
+                <span class="arrow">↗</span>
+            </a>
+
+            <a class="module cream" href="#scan">
+                <span class="number">02</span>
+                <span class="module-icon">🔍</span>
+                <h3>LINGVO SCAN</h3>
+                <p>Лаборатория анализа текста</p>
+                <span class="arrow">↗</span>
+            </a>
+
+            <article class="module rose">
+                <span class="number">03</span>
+                <span class="module-icon">⚖</span>
+                <h3>LINGVO COURT</h3>
+                <p>Суд над словом</p>
+                <small>В разработке</small>
+            </article>
+
+            <article class="module peach">
+                <span class="number">04</span>
+                <span class="module-icon">🎭</span>
+                <h3>LINGVO ROLE</h3>
+                <p>Речевой хамелеон</p>
+                <small>В разработке</small>
+            </article>
+
+            <article class="module cream">
+                <span class="number">05</span>
+                <span class="module-icon">🗝</span>
+                <h3>LINGVO QUEST</h3>
+                <p>Лингвистическое расследование</p>
+                <small>В разработке</small>
+            </article>
+
+            <article class="module rose">
+                <span class="number">06</span>
+                <span class="module-icon">✧</span>
+                <h3>LINGVO ID</h3>
+                <p>Индивидуальный речевой паспорт</p>
+                <small>В разработке</small>
+            </article>
+
+            <article class="module peach">
+                <span class="number">07</span>
+                <span class="module-icon">✎</span>
+                <h3>LINGVO TEST</h3>
+                <p>Входная и итоговая диагностика</p>
+                <small>В разработке</small>
+            </article>
+
+            <article class="module cream">
+                <span class="number">08</span>
+                <span class="module-icon">🎓</span>
+                <h3>LINGVO TEACHER</h3>
+                <p>Методический кабинет учителя</p>
+                <small>В разработке</small>
+            </article>
+
+        </div>
+    </section>
+
+    <section class="content-panel" id="base">
+
+        <span class="eyebrow">02 / LINGVO BASE</span>
+
+        <h2>Библиотека знаний.</h2>
+
+        <details>
+            <summary>Литературный язык</summary>
+            <p>
+                Нормированная, кодифицированная форма
+                национального языка, обслуживающая
+                различные сферы общественной жизни.
+            </p>
+        </details>
+
+        <details>
+            <summary>Языковая норма</summary>
+            <p>
+                Исторически сложившиеся и общественно
+                признанные правила употребления
+                языковых средств.
+            </p>
+        </details>
+
+        <details>
+            <summary>Чистота речи</summary>
+            <p>
+                Коммуникативное качество речи,
+                предполагающее отсутствие функционально
+                неоправданных языковых элементов,
+                затрудняющих или нарушающих общение.
+            </p>
+        </details>
+
+        <details>
+            <summary>Стилистическая уместность</summary>
+            <p>
+                Соответствие языковых средств цели,
+                адресату, жанру и условиям общения.
+            </p>
+        </details>
+
+    </section>
+
+    <section class="content-panel" id="scan">
+
+        <span class="eyebrow">03 / LINGVO SCAN</span>
+
+        <h2>Текст под микроскопом.</h2>
+
+        <p>
+            Введи текст и исследуй его языковые особенности.
+        </p>
+
+        <label for="context">Ситуация общения</label>
+
+        <select id="context">
+            <option value="friendly">Дружеская переписка</option>
+            <option value="school">Школьное сочинение</option>
+            <option value="official">Официальное обращение</option>
+            <option value="fiction">Художественный текст</option>
+        </select>
+
+        <label for="textInput">Текст для экспертизы</label>
+
+        <textarea id="textInput"
+            placeholder="Вставь или напиши свой текст..."></textarea>
+
+        <button class="main-button" id="analyzeButton">
+            Провести анализ ✦
+        </button>
+
+        <div class="result" id="result"
+             aria-live="polite"></div>
+
+        <small class="notice">
+            Анализатор работает на основе демонстрационного
+            словаря. Наличие стилистически маркированных слов
+            не означает автоматического нарушения нормы.
+        </small>
+
+    </section>
+
+    <section class="content-panel" id="about">
+
+        <span class="eyebrow">04 / ABOUT US</span>
+
+        <h2>О проекте.</h2>
+
+        <p>
+            LINGVO LAB — авторский учебно-методический
+            проект, направленный на формирование
+            навыков лингвистического анализа,
+            оценки чистоты и корректности текста.
+        </p>
+
+        <h3>Авторы проекта</h3>
+
+        <p>
+            Газиева Алиям<br>
+            Ибрагимова Сабина<br>
+            Идизова Ясмина<br>
+            Шэн Жуйсюэ
+        </p>
+
+        <p>
+            Дисциплина: «Оценивание и развитие
+            филологической подготовки учащихся».
+        </p>
+
+    </section>
+
+</main>
+
+<footer>
+    <h3>lingvo.lab ✦</h3>
+    <p>Слово. Смысл. Контекст.</p>
+    <small>Авторский образовательный проект · 2026</small>
+</footer>
+
+</body>
+</html>
