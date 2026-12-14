@@ -967,4 +967,551 @@
     )
   );
 
+
+  // ==========================================
+  // LINGVO SCAN — ДВА РЕЖИМА ЭКСПЕРТИЗЫ
+  // ==========================================
+
+  const modeBox = document.createElement("div");
+
+  modeBox.className = "sc-panel";
+
+  modeBox.innerHTML = `
+
+    <label for="scMode">
+      Режим экспертизы
+    </label>
+
+    <select id="scMode">
+
+      <option value="study">
+        Учебный режим
+      </option>
+
+      <option value="auto">
+        Автоматическая экспертиза
+      </option>
+
+    </select>
+
+    <p class="sc-muted" id="scModeHint"></p>
+
+  `;
+
+  root.querySelector(
+    'label[for="scContext"]'
+  ).before(modeBox);
+
+  const mode = $("scMode");
+
+  function updateMode() {
+
+    $("scModeHint").textContent =
+      mode.value === "auto"
+
+      ? "Система сама сформирует предварительное заключение и рекомендации."
+
+      : "Оценивай уместность самостоятельно. Используй примеры обоснований.";
+
+  }
+
+  updateMode();
+
+  // ==========================================
+  // АВТОМАТИЧЕСКОЕ ЗАКЛЮЧЕНИЕ
+  // ==========================================
+
+  function autoText(d) {
+
+    const lines = [
+
+      "Ситуация общения: " +
+      context.value + ".",
+
+      `В тексте ${d.total} слов;
+      найдено фрагментов: ${d.hits.length}.
+      Доля слов в совпадениях: ${pct(d)}.`
+
+    ];
+
+    if (!d.hits.length) {
+
+      lines.push(
+        "Совпадений с учебным словарём нет. Это не гарантирует отсутствия ошибок."
+      );
+
+    } else {
+
+      types.forEach(([name], i) => {
+
+        const hits = d.hits.filter(
+          h => h.type === i
+        );
+
+        if (hits.length) {
+
+          lines.push(
+
+            name + " (" + hits.length + "): " +
+
+            [...new Set(
+              hits.map(
+                h => "«" + h.word + "»"
+              )
+            )].join(", ") + "."
+
+          );
+
+        }
+
+      });
+
+      lines.push(
+        "Чистота речи: доля совпадений не равна доле ошибок. Необходимо учитывать функцию каждого фрагмента."
+      );
+
+      if (d.hits.some(
+        h => h.type === 0 || h.type === 1
+      )) {
+
+        lines.push(
+
+          context.selectedIndex === 0 ||
+          context.selectedIndex === 3
+
+          ? "Стилистическая уместность: разговорные и сленговые единицы могут быть оправданы неофициальным общением или художественным замыслом."
+
+          : "Стилистическая уместность: проверьте соответствие разговорных и сленговых единиц жанру. При необходимости используйте нейтральные эквиваленты."
+
+        );
+
+      }
+
+      if (d.hits.some(h => h.type === 2)) {
+
+        lines.push(
+          "Нормативность: обнаружены формы, требующие проверки по литературной норме. Учитывайте цитирование и речь персонажей."
+        );
+
+      }
+
+      if (d.hits.some(
+        h => h.type === 3 || h.type === 5
+      )) {
+
+        lines.push(
+          "Корректность: проверьте смысловую избыточность, лексическую сочетаемость и мотивацию повторов."
+        );
+
+      }
+
+      if (d.hits.some(h => h.type === 4)) {
+
+        lines.push(
+          "Контекст: некоторые совпадения могут быть нормативными. Не заменяйте их без анализа значения и функции."
+        );
+
+      }
+
+    }
+
+    lines.push(
+      "Итог: это предварительная словарная экспертиза, а не окончательная оценка грамотности."
+    );
+
+    return lines.join("\n\n");
+
+  }
+
+  // ==========================================
+  // ПЕЧАТЬ И СОХРАНЕНИЕ ОТЧЁТА
+  // ==========================================
+
+  const printStyle =
+    document.createElement("style");
+
+  printStyle.textContent = `
+
+    #scPrintSheet {
+      display: none;
+    }
+
+    @media print {
+
+      body > :not(#scPrintSheet) {
+        display: none !important;
+      }
+
+      #scPrintSheet {
+
+        display: block !important;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        color: #000;
+        background: #fff;
+        font: 12pt/1.5 Arial, sans-serif;
+        margin: 0;
+
+      }
+
+    }
+
+  `;
+
+  document.head.append(printStyle);
+
+  function printReport(text) {
+
+    document.getElementById(
+      "scPrintSheet"
+    )?.remove();
+
+    const sheet =
+      document.createElement("pre");
+
+    sheet.id = "scPrintSheet";
+
+    sheet.textContent = text;
+
+    document.body.append(sheet);
+
+    window.print();
+
+  }
+
+  function addPrint(container, getText) {
+
+    const button =
+      document.createElement("button");
+
+    button.type = "button";
+
+    button.className = "sc-btn sc-alt";
+
+    button.textContent =
+      "Распечатать / сохранить PDF";
+
+    button.onclick = () =>
+      printReport(getText());
+
+    container.append(button);
+
+  }
+
+  // ==========================================
+  // АВТОМАТИЧЕСКИЙ РЕЖИМ
+  // ==========================================
+
+  function runAuto(d) {
+
+    const conclusion = autoText(d);
+
+    const recommendations = [
+
+      ...new Map(
+
+        d.hits.map(h => [
+
+          norm(h.word) + h.type,
+
+          h
+
+        ])
+
+      ).values()
+
+    ];
+
+    out.innerHTML = `
+
+      <h3>
+        Результаты автоматической экспертизы
+      </h3>
+
+      ${stats(d)}
+
+      <div class="sc-panel sc-text">
+
+        ${highlighted(d)}
+
+      </div>
+
+      <div class="sc-panel">
+
+        <h3>Распределение совпадений</h3>
+
+        ${chart(d)}
+
+      </div>
+
+      <div class="sc-panel">
+
+        <h3>
+          Рекомендации по редактированию
+        </h3>
+
+        ${recommendations.map(h => `
+
+          <div class="sc-hit">
+
+            <b>${esc(h.word)}</b>
+
+            · ${esc(types[h.type][0])}
+
+            <p>${esc(h.tip)}</p>
+
+            <p class="sc-muted">
+              ${esc(advice(h))}
+            </p>
+
+          </div>
+
+        `).join("") ||
+
+        "<p>Словарных совпадений нет.</p>"}
+
+      </div>
+
+      <div class="sc-panel" id="scAutoPanel">
+
+        <span class="eyebrow">
+          LINGVO SCAN / EXPERT REPORT
+        </span>
+
+        <h3>
+          Автоматическое экспертное заключение
+        </h3>
+
+        <div class="sc-text">
+
+          ${esc(conclusion)}
+
+        </div>
+
+        <label for="scAutoReport">
+
+          Готовый отчёт
+
+        </label>
+
+        <textarea
+          id="scAutoReport"
+          readonly
+        ></textarea>
+
+        <div
+          class="sc-row"
+          id="scAutoActions"
+        >
+
+          <button
+            class="sc-btn"
+            id="scAutoCopy"
+          >
+
+            Копировать отчёт
+
+          </button>
+
+        </div>
+
+      </div>
+
+    `;
+
+    const report = [
+
+      "LINGVO SCAN — предварительная экспертиза",
+
+      "Исходный текст: " + d.text,
+
+      conclusion,
+
+      "Рекомендации:",
+
+      ...recommendations.map(
+
+        h => h.word + ": " +
+        h.tip + ". " + advice(h)
+
+      )
+
+    ].join("\n\n");
+
+    $("scAutoReport").value = report;
+
+    $("scAutoCopy").onclick = async () => {
+
+      try {
+
+        await navigator.clipboard
+          .writeText(report);
+
+        $("scAutoCopy").textContent =
+          "Скопировано ✓";
+
+      } catch {
+
+        $("scAutoReport").select();
+
+        $("scAutoCopy").textContent =
+          "Скопируй выделенный текст";
+
+      }
+
+    };
+
+    addPrint(
+      $("scAutoActions"),
+      () => report
+    );
+
+  }
+
+  // ==========================================
+  // УЧЕБНЫЙ РЕЖИМ
+  // ==========================================
+
+  function runPlus() {
+
+    const d = scan(input.value.trim());
+
+    if (!d.total) {
+
+      out.textContent =
+        "Введи текст, содержащий слова.";
+
+      return;
+
+    }
+
+    if (mode.value === "auto") {
+
+      runAuto(d);
+
+      return;
+
+    }
+
+    run();
+
+    // ПРИМЕРЫ ОБОСНОВАНИЙ
+
+    d.hits.forEach((h, i) => {
+
+      const details =
+        document.createElement("details");
+
+      const summary =
+        document.createElement("summary");
+
+      summary.textContent =
+        "Как обосновать решение?";
+
+      const p =
+        document.createElement("p");
+
+      p.textContent =
+
+        "Образец рассуждения: «" +
+
+        h.word + "» — " +
+
+        types[h.type][0].toLowerCase() +
+
+        " (предварительная классификация). " +
+
+        advice(h) +
+
+        " Например: «Единица уместна, если выполняет выразительную функцию в данном контексте; иначе необходима замена». Уточни свой вывод по тексту.";
+
+      details.append(summary, p);
+
+      $("scN" + i).after(details);
+
+    });
+
+    // АВТОМАТИЧЕСКАЯ ПОМОЩЬ С ВЫВОДОМ
+
+    const help =
+      document.createElement("button");
+
+    help.type = "button";
+
+    help.className = "sc-btn sc-alt";
+
+    help.textContent =
+      "Подставить черновик вывода";
+
+    help.onclick = () => {
+
+      if (
+
+        $("scConclusion").value.trim()
+
+        && !confirm(
+          "Заменить текущий вывод черновиком?"
+        )
+
+      ) return;
+
+      $("scConclusion").value =
+        autoText(d);
+
+      $("scConclusion").dispatchEvent(
+        new Event("input")
+      );
+
+    };
+
+    $("scConclusion").after(help);
+
+    // ПЕЧАТЬ УЧЕБНОГО ОТЧЁТА
+
+    const oldReport =
+      $("scReport").onclick;
+
+    $("scReport").onclick = () => {
+
+      oldReport();
+
+      addPrint(
+
+        $("scReportBox"),
+
+        () => $("scReportText").value
+
+      );
+
+    };
+
+  }
+
+  // ==========================================
+  // ПОДКЛЮЧЕНИЕ ОБНОВЛЁННЫХ ФУНКЦИЙ
+  // ==========================================
+
+  $("scAnalyze").onclick = runPlus;
+
+  $("scDemo").onclick = () => {
+
+    input.value = demo;
+
+    context.selectedIndex = 0;
+
+    runPlus();
+
+  };
+
+  mode.onchange = () => {
+
+    updateMode();
+
+    out.textContent =
+
+      "Режим изменён. Нажми «Провести анализ».";
+
+  };
+
 })();
+
