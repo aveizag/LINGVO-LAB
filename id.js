@@ -208,7 +208,7 @@
 
   }
 
-  function saveGame(owner,g,points,written) {
+  function saveGame(owner,g,points,written,restored=false) {
 
     const rows=gameRows().filter(
 
@@ -223,9 +223,10 @@
       module:g.name,
       points,
       max:g.max,
-      date:new Date().toISOString()
+      date:restored?null:new Date().toISOString()
 
     };
+    if(restored){entry.source="protocol-recovery";entry.restoredAt=new Date().toISOString();}
 
     if(
       Number.isInteger(written)
@@ -1214,7 +1215,7 @@
 
                   <p class="i-muted">
 
-                    ${esc(format(r.date))}
+                    ${r.source==="protocol-recovery"?"Восстановлено из протокола · дата выполнения неизвестна":esc(format(r.date))}
 
                   </p>
 
@@ -1366,6 +1367,16 @@
       </div>
 
       <div class="i-panel">
+        <h3>Восстановление игрового результата</h3>
+        <p>Если завершённый модуль не привязался к коду, вставь его полный текстовый протокол. Существующие результаты и диагностика не заменяются.</p>
+        <label for="liRecovery">Протокол COURT, ROLE или QUEST</label>
+        <textarea id="liRecovery" class="i-field" rows="5" placeholder="Вставь текст, скопированный кнопкой «Копировать протокол»"></textarea>
+        <button type="button" class="i-btn i-alt" id="liRecover">Восстановить из протокола</button>
+        <p id="liRecoveryNotice" aria-live="polite"></p>
+        <p class="i-muted">Дата исходной попытки не восстанавливается. Запись будет помечена как восстановленная вручную.</p>
+      </div>
+
+      <div class="i-panel">
 
         <h3>Экспорт речевого паспорта</h3>
 
@@ -1386,8 +1397,7 @@
         <p class="i-muted">
 
           Данные хранятся в этом браузере.
-          JSON содержит только код,
-          баллы и даты,
+          JSON содержит код, баллы, даты и отметку восстановления,
           без текстов ответов.
 
         </p>
@@ -1488,7 +1498,7 @@
 
         return g.name+": "
 
-          +(r?r.points+"/"+g.max:"нет данных");
+          +(r?r.points+"/"+g.max+(r.source==="protocol-recovery"?" (восстановлено из протокола)":""):"нет данных");
 
       }),
 
@@ -1687,6 +1697,20 @@
 
     };
 
+    $("liRecover").onclick=()=>{
+      const message=$("liRecoveryNotice");
+      try{
+        const result=parseProtocol($("liRecovery").value);
+        if(snapshot().games.some(r=>r.module===result.g.name)){
+          throw Error("Этот модуль уже сохранён. Существующая запись не изменена.");
+        }
+        if(!confirm("Восстановить LINGVO "+result.g.name+": "+result.points+"/"+result.g.max+" для кода "+active+"? Подтверди, что это твой исходный протокол."))return;
+        saveGame(active,result.g,result.points,result.written,true);
+        render();
+        $("liRecoveryNotice").textContent=available?"Результат восстановлен.":"Хранилище недоступно; результат восстановлен только в памяти страницы.";
+      }catch(e){message.textContent=e.message;}
+    };
+
     $("liRefresh").onclick=render;
 
   }
@@ -1721,6 +1745,40 @@
   // АВТОМАТИЧЕСКИЙ СБОР РЕЗУЛЬТАТОВ
   // COURT + ROLE + QUEST
   // ==========================================
+
+  // Проверка структуры и суммы баллов исходного протокола.
+  function parseProtocol(raw){
+    const body=raw.trim();
+    const head=body.split(/\r?\n/,1)[0];
+    const module=head.match(/^LINGVO (COURT|ROLE|QUEST)\s*[—–-]/i)?.[1]?.toUpperCase();
+    const g=games.find(x=>x.name===module);
+    if(!g)throw Error("Вставь полный протокол COURT, ROLE или QUEST.");
+    const summary=body.match(/^Результат:\s*(\d+)\s*(?:\/|из)\s*(\d+)/mi);
+    const scores=Array.from(body.matchAll(g.name==="COURT"?/^Результат:\s*([01])\s+балл(?:а|ов)?\s*$/gmi:/^Баллы?:\s*([01])\s*$/gmi),m=>Number(m[1]));
+    if(!summary||Number(summary[2])!==g.max||scores.length!==g.max||scores.reduce((a,b)=>a+b,0)!==Number(summary[1]))throw Error("Не удалось сверить баллы. Вставь полный неизменённый протокол.");
+    const written=module==="ROLE"?body.match(/Самостоятельных реплик:\s*(\d+)\s*\/20/i):null;
+    if(written&&Number(written[1])>20)throw Error("Некорректное число самостоятельных реплик.");
+    return {g,points:Number(summary[1]),written:written?Number(written[1]):undefined};
+  }
+
+  function completeGame(g,n,written){
+    if(!owners.has(g.name)||!Number.isInteger(n)||n<0||n>g.max)return;
+    const owner=owners.get(g.name);
+    owners.delete(g.name);
+    if(owner)saveGame(owner,g,n,written);
+    status();
+    render();
+    const stamp=stamps.get(g.name);
+    if(stamp)stamp.querySelector("span").textContent=owner
+      ? (available?"Результат сохранён: ":"Результат в памяти страницы: ")+owner+" · "+n+"/"+g.max
+      : "Попытка завершена без кода; для восстановления сохрани протокол.";
+  }
+
+  document.addEventListener("lingvo:game-completed",event=>{
+    const d=event.detail;
+    const g=games.find(x=>x.name===d?.module);
+    if(g)completeGame(g,d.points,d.written);
+  });
 
   function collect(g) {
 
@@ -1770,63 +1828,8 @@
 
     if(n<0||n>g.max)return;
 
-    const owner=owners.get(g.name);
-
-    owners.delete(g.name);
-
-    if(owner){
-
-      const written=g.name==="ROLE"
-
-        ? app.textContent.match(
-
-          /Самостоятельных реплик:\s*(\d+)\s*\/20/i
-
-        )
-
-        : null;
-
-      saveGame(
-
-        owner,
-
-        g,
-
-        n,
-
-        written?Number(written[1]):undefined
-
-      );
-
-    }
-
-    status();
-
-    render();
-
-    const el=stamps.get(g.name);
-
-    if(el){
-
-      el.querySelector("span").textContent=
-
-        owner
-
-          ? (
-
-            available
-
-              ? "Результат сохранён: "
-
-              : "Результат в памяти страницы: "
-
-          )
-
-          +owner+" · "+n+"/"+g.max
-
-          : "Попытка завершена без кода; результат не привязан.";
-
-    }
+    const written=g.name==="ROLE"?app.textContent.match(/Самостоятельных реплик:\s*(\d+)\s*\/20/i):null;
+    completeGame(g,n,written?Number(written[1]):undefined);
 
   }
 
@@ -1951,7 +1954,15 @@
       games.forEach(g=>{
 
         if(btn.id===g.start){
-
+          if(!active){
+            if(!confirm("Код участника не выбран. Начать без сохранения в паспорт? Нажми «Отмена», чтобы выбрать код.")){
+              event.preventDefault();
+              event.stopImmediatePropagation();
+              root.scrollIntoView({block:"start"});
+              $("liCode").focus();
+              return;
+            }
+          }
           owners.set(g.name,active);
 
           status();

@@ -1561,6 +1561,7 @@
         "Пароль принят! Архив открыт.";
 
       $("lqFinal").hidden=false;
+      document.dispatchEvent(new CustomEvent("lingvo:game-completed",{detail:{module:"QUEST",points}}));
 
       $("lqFinal").scrollIntoView({
 

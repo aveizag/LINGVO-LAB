@@ -208,7 +208,11 @@
       date:
         typeof r.date==="string"
         && Number.isFinite(Date.parse(r.date))
-        ? r.date:null
+        ? r.date:null,
+      ...(r.source==="protocol-recovery"?{
+        source:"protocol-recovery",
+        restoredAt:typeof r.restoredAt==="string"&&Number.isFinite(Date.parse(r.restoredAt))?r.restoredAt:null
+      }:{})
 
     };
 
@@ -1895,7 +1899,7 @@
 
                       ${x.games.find(
                         g=>g.module===k
-                      )?.points??"—"}
+                      )?.points??"—"}${x.games.find(g=>g.module===k)?.source==="protocol-recovery"?" (восст.)":""}
 
                     </td>
 

@@ -1356,6 +1356,7 @@
 
     const done =
       answers.filter(a=>a.rewrite).length;
+    document.dispatchEvent(new CustomEvent("lingvo:game-completed",{detail:{module:"ROLE",points,written:done}}));
 
     const title = points>=17
 

@@ -1331,6 +1331,7 @@
   function finish() {
 
     const points = score();
+    document.dispatchEvent(new CustomEvent("lingvo:game-completed",{detail:{module:"COURT",points}}));
 
     const percent = Math.round(
       points / cases.length * 100
