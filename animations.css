@@ -1,0 +1,80 @@
+/* LINGVO LAB — motion layer. Original layout and palette remain unchanged. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero {
+    background-size: 112% 112%, 100% 100%;
+    animation: llGlow 14s ease-in-out 2;
+  }
+  .hero-content > * {
+    animation: llEnter .8s cubic-bezier(.22,.61,.36,1) both;
+  }
+  .hero-content > h1 { animation-delay: .09s; }
+  .hero-content > p { animation-delay: .18s; }
+  .hero-content > .main-button { animation-delay: .27s; }
+  .hero-art { animation: llArtEnter 1s ease-out both; }
+  .hero-art .orbit-one { animation: llOrbitOne 20s ease-in-out 2; }
+  .hero-art .orbit-two { animation: llOrbitTwo 24s ease-in-out 2; }
+  .hero-art .sparkle-two { animation-delay: .8s; }
+  .header nav a { position: relative; }
+  .header nav a::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -5px;
+    height: 1px; background: var(--cherry); transform: scaleX(0);
+    transform-origin: left; transition: transform .25s ease;
+  }
+  .header nav a:hover::after, .header nav a:focus-visible::after { transform: scaleX(1); }
+  .hero .main-button:hover, .hero .main-button:focus-visible {
+    box-shadow: 0 9px 28px #9d405a45, 0 0 0 4px #fff8f26b;
+  }
+  .modules .module:focus-visible {
+    outline: 2px solid var(--cherry); outline-offset: 4px;
+    box-shadow: 0 10px 24px #9d405a20;
+  }
+  @supports (animation-timeline: view()) {
+    .modules .module {
+      animation: llCardReveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 85%;
+    }
+    .modules .module:nth-child(4n+2) { animation-range: entry 0% entry 90%; }
+    .modules .module:nth-child(4n+3) { animation-range: entry 0% entry 95%; }
+    .modules .module:nth-child(4n+4) { animation-range: entry 0% entry 100%; }
+    .modules .module:focus-within { animation: none; opacity: 1; translate: none; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .modules .module .module-icon svg { transition: transform .4s ease; }
+    .modules .module:hover .module-icon svg { transform: translateY(-6px) rotate(-4deg) scale(1.035); }
+  }
+  @media (hover: none) {
+    .modules .module:active .module-icon svg { transform: scale(.96); }
+  }
+}
+@keyframes llGlow {
+  0%,100% { background-position: 100% 0%, center; }
+  50% { background-position: 20% 70%, center; }
+}
+@keyframes llEnter {
+  from { opacity: .2; translate: 0 12px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes llArtEnter {
+  from { opacity: .15; translate: 0 8px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes llOrbitOne {
+  0%,100% { transform: rotate(-35deg); }
+  50% { transform: rotate(-24deg); }
+}
+@keyframes llOrbitTwo {
+  0%,100% { transform: rotate(35deg); }
+  50% { transform: rotate(46deg); }
+}
+@keyframes llCardReveal {
+  from { opacity: .72; translate: 0 10px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero, .hero-content > *, .hero-art, .hero-art *, .modules .module {
+    animation: none !important;
+    translate: none !important;
+  }
+  .modules .module { opacity: 1; }
+}
